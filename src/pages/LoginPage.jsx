@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Alert, Button, PasswordInput, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 
@@ -70,6 +70,11 @@ const LoginPage = () => {
           Войти
         </Button>
       </form>
+
+      <div>
+        Нет аккаунта? <Link to="/signup">Зарегистрироваться</Link>
+      </div>
+
     </div>
   )
 }
