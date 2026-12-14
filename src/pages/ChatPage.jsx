@@ -1,8 +1,200 @@
-const ChatPage = () => {
+import { useEffect, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import useAuthStore from '../store/authStore.js'
+import useUiStore from '../store/uiStore.js'
+import { getChannels, getMessages, sendMessage } from '../api/chatApi.js'
+import ChannelList from '../components/ChannelList.jsx'
+
+const ChatPage = ({ socket }) => {
+  const token = useAuthStore((state) => state.token)
+  const username = useAuthStore((state) => state.username)
+
+  const currentChannelId = useUiStore((state) => state.currentChannelId)
+  const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
+
+  const [messageText, setMessageText] = useState('')
+
+  const queryClient = useQueryClient()
+
+  const {
+    data: channels,
+    isLoading: isChannelsLoading,
+    isError: isChannelsError,
+    error: channelsError,
+  } = useQuery({
+    queryKey: ['channels'],
+    queryFn: () => getChannels(token),
+  })
+
+  const {
+    data: messages,
+    isLoading: isMessagesLoading,
+    isError: isMessagesError,
+    error: messagesError,
+  } = useQuery({
+    queryKey: ['messages'],
+    queryFn: () => getMessages(token),
+  })
+
+  const sendMessageMutation = useMutation({
+    mutationFn: (message) => sendMessage(token, message),
+    onSuccess: () => {
+      setMessageText('')
+    },
+  })
+
+  useEffect(() => {
+    const handleNewMessage = (newMessage) => {
+      queryClient.setQueryData(['messages'], (oldMessages) => {
+        if (!oldMessages) {
+          return [newMessage]
+        }
+
+        const messageExists = oldMessages.some(
+          (message) => message.id === newMessage.id,
+        )
+
+        if (messageExists) {
+          return oldMessages
+        }
+
+        return [...oldMessages, newMessage]
+      })
+    }
+
+    const handleNewChannel = (newChannel) => {
+      queryClient.setQueryData(['channels'], (oldChannels) => {
+        if (!oldChannels) {
+          return [newChannel]
+        }
+
+        const channelExists = oldChannels.some(
+          (channel) => channel.id === newChannel.id,
+        )
+
+        if (channelExists) {
+          return oldChannels
+        }
+
+        return [...oldChannels, newChannel]
+      })
+    }
+
+    const handleRenameChannel = (updatedChannel) => {
+      queryClient.setQueryData(['channels'], (oldChannels) => {
+        if (!oldChannels) {
+          return [updatedChannel]
+        }
+
+        return oldChannels.map((channel) => (
+          channel.id === updatedChannel.id ? updatedChannel : channel
+        ))
+      })
+    }
+
+    socket.on('newMessage', handleNewMessage)
+    socket.on('newChannel', handleNewChannel)
+    socket.on('renameChannel', handleRenameChannel)
+
+    return () => {
+      socket.off('newMessage', handleNewMessage)
+      socket.off('newChannel', handleNewChannel)
+      socket.off('renameChannel', handleRenameChannel)
+    }
+  }, [socket, queryClient])
+
+  useEffect(() => {
+    if (channels?.length > 0 && currentChannelId === null) {
+      setCurrentChannelId(channels[0].id)
+    }
+  }, [channels, currentChannelId, setCurrentChannelId])
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+
+    const body = messageText.trim()
+
+    if (!body || !currentChannelId) {
+      return
+    }
+
+    sendMessageMutation.mutate({
+      body,
+      channelId: currentChannelId,
+      username,
+    })
+  }
+
+  if (isChannelsLoading || isMessagesLoading) {
+    return <p>Загружаем данные чата...</p>
+  }
+
+  if (isChannelsError) {
+    return <p>Ошибка загрузки каналов: {channelsError.message}</p>
+  }
+
+  if (isMessagesError) {
+    return <p>Ошибка загрузки сообщений: {messagesError.message}</p>
+  }
+
+  const currentMessages = messages.filter(
+    (message) => message.channelId === currentChannelId,
+  )
+
+  const currentChannel = channels.find(
+    (channel) => channel.id === currentChannelId,
+  )
+
   return (
-    <div>
-      <h1>Hexlet Chat</h1>
-      <p>Главная страница чата</p>
+    <div className="chat-layout">
+      <aside className="chat-sidebar">
+        <h1 className="chat-logo">Hexlet Chat</h1>
+
+        <ChannelList
+          channels={channels}
+          currentChannelId={currentChannelId}
+          onChannelSelect={setCurrentChannelId}
+        />
+      </aside>
+
+      <main className="chat-main">
+        <header className="chat-header">
+          <h2>#{currentChannel?.name}</h2>
+        </header>
+
+        <section className="messages">
+          {currentMessages.map((message) => (
+            <article className="message" key={message.id}>
+              <strong>{message.username}</strong>
+              <p>{message.body}</p>
+            </article>
+          ))}
+        </section>
+
+        <form className="message-form" onSubmit={handleSubmit}>
+          <input
+            type="text"
+            value={messageText}
+            onChange={(event) => setMessageText(event.target.value)}
+            placeholder="Введите сообщение..."
+            aria-label="Новое сообщение"
+          />
+
+          <button
+            type="submit"
+            disabled={!messageText.trim() || sendMessageMutation.isPending}
+          >
+            {sendMessageMutation.isPending ? 'Отправка...' : 'Отправить'}
+          </button>
+        </form>
+
+        {sendMessageMutation.isError && (
+          <p className="message-error">
+            Не удалось отправить сообщение. Попробуйте ещё раз.
+          </p>
+        )}
+      </main>
     </div>
   )
 }
