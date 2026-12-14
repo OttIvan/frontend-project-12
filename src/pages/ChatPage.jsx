@@ -93,16 +93,46 @@ const ChatPage = ({ socket }) => {
       })
     }
 
+    const handleRemoveChannel = (removedChannel) => {
+      queryClient.setQueryData(['channels'], (oldChannels) => (
+        oldChannels?.filter(
+          (channel) => channel.id !== removedChannel.id,
+        ) ?? []
+      ))
+
+      queryClient.setQueryData(['messages'], (oldMessages) => (
+        oldMessages?.filter(
+          (message) => message.channelId !== removedChannel.id,
+        ) ?? []
+      ))
+
+      if (currentChannelId === removedChannel.id) {
+        const remainingChannels = (
+          queryClient.getQueryData(['channels']) ?? []
+        )
+
+        const generalChannel = remainingChannels.find(
+          (channel) => channel.name.toLowerCase() === 'general',
+        )
+
+        setCurrentChannelId(
+          generalChannel?.id ?? remainingChannels[0]?.id ?? null,
+        )
+      }
+    }
+
     socket.on('newMessage', handleNewMessage)
     socket.on('newChannel', handleNewChannel)
     socket.on('renameChannel', handleRenameChannel)
+    socket.on('removeChannel', handleRemoveChannel)
 
     return () => {
       socket.off('newMessage', handleNewMessage)
       socket.off('newChannel', handleNewChannel)
       socket.off('renameChannel', handleRenameChannel)
+      socket.off('removeChannel', handleRemoveChannel)
     }
-  }, [socket, queryClient])
+  }, [socket, queryClient, currentChannelId, setCurrentChannelId])
 
   useEffect(() => {
     if (channels?.length > 0 && currentChannelId === null) {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useForm } from '@mantine/form'
 import { Alert, Button, Modal, TextInput } from '@mantine/core'
 
 import useAuthStore from '../store/authStore.js'
@@ -21,10 +22,70 @@ const ChannelList = ({
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
 
-  const [channelName, setChannelName] = useState('')
   const [editingChannel, setEditingChannel] = useState(null)
   const [deletingChannel, setDeletingChannel] = useState(null)
   const [openMenuChannelId, setOpenMenuChannelId] = useState(null)
+
+  const createForm = useForm({
+    initialValues: {
+      name: '',
+    },
+    validate: {
+      name: (value) => {
+        const name = value.trim()
+
+        if (name.length < 3) {
+          return 'Минимум 3 символа'
+        }
+
+        if (name.length > 20) {
+          return 'Максимум 20 символов'
+        }
+
+        const isDuplicate = channels.some(
+          (channel) => channel.name.toLowerCase() === name.toLowerCase(),
+        )
+
+        if (isDuplicate) {
+          return 'Канал с таким названием уже существует'
+        }
+
+        return null
+      },
+    },
+  })
+
+  const renameForm = useForm({
+    initialValues: {
+      name: '',
+    },
+    validate: {
+      name: (value) => {
+        const name = value.trim()
+
+        if (name.length < 3) {
+          return 'Минимум 3 символа'
+        }
+
+        if (name.length > 20) {
+          return 'Максимум 20 символов'
+        }
+
+        const isDuplicate = channels.some(
+          (channel) => (
+            channel.id !== editingChannel?.id
+            && channel.name.toLowerCase() === name.toLowerCase()
+          ),
+        )
+
+        if (isDuplicate) {
+          return 'Канал с таким названием уже существует'
+        }
+
+        return null
+      },
+    },
+  })
 
   const createChannelMutation = useMutation({
     mutationFn: (name) => createChannel(token, name),
@@ -32,7 +93,7 @@ const ChannelList = ({
       queryClient.invalidateQueries({ queryKey: ['channels'] })
       onChannelSelect(newChannel.id)
 
-      setChannelName('')
+      createForm.reset()
       setIsCreateModalOpen(false)
     },
   })
@@ -50,8 +111,8 @@ const ChannelList = ({
         ))
       })
 
+      renameForm.reset()
       setEditingChannel(null)
-      setChannelName('')
       setIsRenameModalOpen(false)
     },
   })
@@ -68,7 +129,11 @@ const ChannelList = ({
           (channel) => channel.id !== removedChannel.id,
         )
 
-        onChannelSelect(remainingChannels[0]?.id ?? null)
+        const defaultChannel = remainingChannels.find(
+          (channel) => channel.name.toLowerCase() === 'general',
+        )
+
+        onChannelSelect(defaultChannel?.id ?? remainingChannels[0]?.id ?? null)
       }
 
       setDeletingChannel(null)
@@ -76,52 +141,81 @@ const ChannelList = ({
     },
   })
 
-  const handleCreateSubmit = (event) => {
-    event.preventDefault()
-
-    const name = channelName.trim()
-
-    if (!name) {
+  const handleCreateSubmit = createForm.onSubmit(({ name }) => {
+    if (createChannelMutation.isPending) {
       return
     }
 
-    createChannelMutation.mutate(name)
-  }
+    createChannelMutation.mutate(name.trim())
+  })
 
-  const handleRenameSubmit = (event) => {
-    event.preventDefault()
-
-    const name = channelName.trim()
-
-    if (!name || !editingChannel) {
+  const handleRenameSubmit = renameForm.onSubmit(({ name }) => {
+    if (!editingChannel || renameChannelMutation.isPending) {
       return
     }
 
     renameChannelMutation.mutate({
       id: editingChannel.id,
-      name,
+      name: name.trim(),
     })
+  })
+
+  const handleCreateModalOpen = () => {
+    createForm.reset()
+    createChannelMutation.reset()
+    setIsCreateModalOpen(true)
+  }
+
+  const handleCreateModalClose = () => {
+    if (createChannelMutation.isPending) {
+      return
+    }
+
+    setIsCreateModalOpen(false)
+    createForm.reset()
   }
 
   const handleRenameClick = (channel) => {
     setOpenMenuChannelId(null)
     setEditingChannel(channel)
-    setChannelName(channel.name)
+    renameForm.setValues({ name: channel.name })
+    renameForm.clearErrors()
+    renameChannelMutation.reset()
     setIsRenameModalOpen(true)
+  }
+
+  const handleRenameModalClose = () => {
+    if (renameChannelMutation.isPending) {
+      return
+    }
+
+    setIsRenameModalOpen(false)
+    setEditingChannel(null)
+    renameForm.reset()
   }
 
   const handleDeleteClick = (channel) => {
     setOpenMenuChannelId(null)
     setDeletingChannel(channel)
+    removeChannelMutation.reset()
     setIsDeleteModalOpen(true)
   }
 
   const handleDeleteConfirm = () => {
-    if (!deletingChannel) {
+    if (!deletingChannel || removeChannelMutation.isPending) {
       return
     }
 
     removeChannelMutation.mutate(deletingChannel.id)
+  }
+
+  const handleDeleteModalClose = () => {
+    if (removeChannelMutation.isPending) {
+      return
+    }
+
+    setIsDeleteModalOpen(false)
+    setDeletingChannel(null)
   }
 
   const handleMenuToggle = (channelId) => {
@@ -138,7 +232,7 @@ const ChannelList = ({
         <button
           type="button"
           className="channel-add-button"
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={handleCreateModalOpen}
           aria-label="Создать канал"
         >
           +
@@ -157,6 +251,7 @@ const ChannelList = ({
               aria-pressed={channel.id === currentChannelId}
             >
               <span className="channel-hash">#</span>
+              {' '}
               {channel.name}
             </button>
 
@@ -199,7 +294,7 @@ const ChannelList = ({
 
       <Modal
         opened={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
+        onClose={handleCreateModalClose}
         title="Создать канал"
         centered
       >
@@ -207,10 +302,8 @@ const ChannelList = ({
           <TextInput
             label="Название канала"
             placeholder="Например, games"
-            value={channelName}
-            onChange={(event) => setChannelName(event.target.value)}
             autoFocus
-            required
+            {...createForm.getInputProps('name')}
           />
 
           {createChannelMutation.isError && (
@@ -224,7 +317,10 @@ const ChannelList = ({
             fullWidth
             mt="md"
             loading={createChannelMutation.isPending}
-            disabled={!channelName.trim()}
+            disabled={
+              !createForm.values.name.trim()
+              || createChannelMutation.isPending
+            }
           >
             Создать
           </Button>
@@ -233,17 +329,15 @@ const ChannelList = ({
 
       <Modal
         opened={isRenameModalOpen}
-        onClose={() => setIsRenameModalOpen(false)}
+        onClose={handleRenameModalClose}
         title="Переименовать канал"
         centered
       >
         <form onSubmit={handleRenameSubmit}>
           <TextInput
             label="Новое название"
-            value={channelName}
-            onChange={(event) => setChannelName(event.target.value)}
             autoFocus
-            required
+            {...renameForm.getInputProps('name')}
           />
 
           {renameChannelMutation.isError && (
@@ -258,8 +352,9 @@ const ChannelList = ({
             mt="md"
             loading={renameChannelMutation.isPending}
             disabled={
-              !channelName.trim()
-              || channelName.trim() === editingChannel?.name
+              !renameForm.values.name.trim()
+              || renameForm.values.name.trim() === editingChannel?.name
+              || renameChannelMutation.isPending
             }
           >
             Сохранить
@@ -269,7 +364,7 @@ const ChannelList = ({
 
       <Modal
         opened={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
+        onClose={handleDeleteModalClose}
         title="Удалить канал?"
         centered
       >
@@ -293,6 +388,7 @@ const ChannelList = ({
           mt="md"
           onClick={handleDeleteConfirm}
           loading={removeChannelMutation.isPending}
+          disabled={removeChannelMutation.isPending}
         >
           Удалить канал
         </Button>
