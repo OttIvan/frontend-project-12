@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from '@mantine/form'
 import { Alert, Button, Modal, TextInput } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
 import { useTranslation } from 'react-i18next'
 
 import useAuthStore from '../store/authStore.js'
@@ -95,6 +96,12 @@ const ChannelList = ({
       queryClient.invalidateQueries({ queryKey: ['channels'] })
       onChannelSelect(newChannel.id)
 
+      notifications.show({
+        title: t('notifications.success.channelCreated.title'),
+        message: t('notifications.success.channelCreated.message'),
+        color: 'green',
+      })
+
       createForm.reset()
       setIsCreateModalOpen(false)
     },
@@ -111,6 +118,12 @@ const ChannelList = ({
         return oldChannels.map((channel) => (
           channel.id === updatedChannel.id ? updatedChannel : channel
         ))
+      })
+
+      notifications.show({
+        title: t('notifications.success.channelRenamed.title'),
+        message: t('notifications.success.channelRenamed.message'),
+        color: 'green',
       })
 
       renameForm.reset()
@@ -137,6 +150,12 @@ const ChannelList = ({
 
         onChannelSelect(defaultChannel?.id ?? remainingChannels[0]?.id ?? null)
       }
+
+      notifications.show({
+        title: t('notifications.success.channelDeleted.title'),
+        message: t('notifications.success.channelDeleted.message'),
+        color: 'green',
+      })
 
       setDeletingChannel(null)
       setIsDeleteModalOpen(false)

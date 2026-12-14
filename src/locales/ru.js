@@ -50,6 +50,37 @@ const ru = {
     sendError: 'Не удалось отправить сообщение. Попробуйте ещё раз.',
   },
 
+  notifications: {
+    errors: {
+      channelsLoad: {
+        title: 'Ошибка загрузки',
+        message: 'Не удалось загрузить каналы.',
+      },
+      messagesLoad: {
+        title: 'Ошибка загрузки',
+        message: 'Не удалось загрузить сообщения.',
+      },
+      network: {
+        title: 'Нет соединения',
+        message: 'Проверьте подключение к интернету.',
+      },
+    },
+    success: {
+      channelCreated: {
+        title: 'Канал создан',
+        message: 'Новый канал успешно создан.',
+      },
+      channelRenamed: {
+        title: 'Канал переименован',
+        message: 'Название канала успешно изменено.',
+      },
+      channelDeleted: {
+        title: 'Канал удалён',
+        message: 'Канал успешно удалён.',
+      },
+    },
+  },
+
   channels: {
     title: 'Каналы',
     createAriaLabel: 'Создать канал',

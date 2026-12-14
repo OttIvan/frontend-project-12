@@ -1,4 +1,5 @@
 import { MantineProvider } from '@mantine/core'
+import { Notifications } from '@mantine/notifications'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -15,6 +16,8 @@ const App = ({ socket }) => {
   return (
     <QueryClientProvider client={queryClient}>
       <MantineProvider>
+        <Notifications />
+
         <BrowserRouter>
           <Header />
 

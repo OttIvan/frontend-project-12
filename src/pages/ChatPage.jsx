@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { notifications } from '@mantine/notifications'
 
 import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
@@ -39,6 +40,42 @@ const ChatPage = ({ socket }) => {
     queryKey: ['messages'],
     queryFn: () => getMessages(token),
   })
+
+  useEffect(() => {
+    if (isChannelsError) {
+      notifications.show({
+        title: t('notifications.errors.channelsLoad.title'),
+        message: t('notifications.errors.channelsLoad.message'),
+        color: 'red',
+      })
+    }
+  }, [isChannelsError, t])
+
+  useEffect(() => {
+    if (isMessagesError) {
+      notifications.show({
+        title: t('notifications.errors.messagesLoad.title'),
+        message: t('notifications.errors.messagesLoad.message'),
+        color: 'red',
+      })
+    }
+  }, [isMessagesError, t])
+
+  useEffect(() => {
+    const handleOffline = () => {
+      notifications.show({
+        title: t('notifications.errors.network.title'),
+        message: t('notifications.errors.network.message'),
+        color: 'red',
+      })
+    }
+
+    window.addEventListener('offline', handleOffline)
+
+    return () => {
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [t])
 
   const sendMessageMutation = useMutation({
     mutationFn: (message) => sendMessage(token, message),
