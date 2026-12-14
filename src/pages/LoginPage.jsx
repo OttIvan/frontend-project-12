@@ -1,7 +1,15 @@
-import { Button, PasswordInput, TextInput } from '@mantine/core'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Alert, Button, PasswordInput, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 
+import useAuthStore from '../store/authStore.js'
+
 const LoginPage = () => {
+  const navigate = useNavigate()
+  const logIn = useAuthStore((state) => state.logIn)
+  const [error, setError] = useState('')
+
   const form = useForm({
     initialValues: {
       username: '',
@@ -9,8 +17,30 @@ const LoginPage = () => {
     },
   })
 
-  const handleSubmit = (values) => {
-    console.log(values)
+  const handleSubmit = async ({ username, password }) => {
+    setError('')
+
+    try {
+      const response = await fetch('/api/v1/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Ошибка авторизации')
+      }
+
+      const data = await response.json()
+
+      logIn(data.token, data.username)
+      navigate('/')
+    }
+    catch {
+      setError('Неверное имя пользователя или пароль')
+    }
   }
 
   return (
@@ -29,6 +59,12 @@ const LoginPage = () => {
           placeholder="Введите пароль"
           {...form.getInputProps('password')}
         />
+
+        {error && (
+          <Alert color="red">
+            {error}
+          </Alert>
+        )}
 
         <Button type="submit">
           Войти
