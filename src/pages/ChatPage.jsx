@@ -106,7 +106,11 @@ const ChatPage = ({ socket }) => {
 
   useEffect(() => {
     if (channels?.length > 0 && currentChannelId === null) {
-      setCurrentChannelId(channels[0].id)
+      const generalChannel = channels.find(
+        (channel) => channel.name.toLowerCase() === 'general',
+      )
+
+      setCurrentChannelId(generalChannel?.id ?? channels[0].id)
     }
   }, [channels, currentChannelId, setCurrentChannelId])
 
@@ -115,7 +119,7 @@ const ChatPage = ({ socket }) => {
 
     const body = messageText.trim()
 
-    if (!body || !currentChannelId) {
+    if (!body || !currentChannelId || sendMessageMutation.isPending) {
       return
     }
 
@@ -179,6 +183,7 @@ const ChatPage = ({ socket }) => {
             onChange={(event) => setMessageText(event.target.value)}
             placeholder="Введите сообщение..."
             aria-label="Новое сообщение"
+            disabled={sendMessageMutation.isPending}
           />
 
           <button
