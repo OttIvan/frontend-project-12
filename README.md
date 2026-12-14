@@ -2,38 +2,44 @@
 
 [![hexlet-check](https://github.com/OttIvan/frontend-project-12/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/OttIvan/frontend-project-12/actions)
 
-Напишите real-time приложение на React, используя AJAX, REST, websockets, React (с хуками) + Zustand + TanStack Query + @mantine/form
-
-Учебный проект Хекслета: https://ru.hexlet.io/programs/frontend
-Как это должно работать: https://files.hexlet.app/a/ose685
-
+Учебный проект Хекслета: real-time приложение для общения, созданное с использованием React, REST API и WebSocket.
 
 ## Стек
 
 - JavaScript
+- React
+- Vite
+- Socket.IO
+- @hexlet/chat-server
 
 ## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
 ```bash
 git clone https://github.com/OttIvan/frontend-project-12.git
 cd frontend-project-12
+npm install
 ```
 
-## Использование
+## Запуск в режиме разработки
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+npm run dev
+```
 
----
+## Сборка проекта
 
-<details>
-<summary>Автоматические тесты Хекслета</summary>
+```bash
+make build
+```
 
-Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
+## Запуск приложения
 
-</details>
+```bash
+make start
+```
+
+Приложение будет доступно по адресу http://localhost:5001.
 
 ## О Хекслете
 
-[Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
+[Хекслет](https://ru.hexlet.io/) — школа программирования. Этот репозиторий — один из учебных проектов программы «Фронтенд-разработчик».
