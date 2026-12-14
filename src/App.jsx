@@ -1,9 +1,21 @@
+import { MantineProvider } from '@mantine/core'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+
+import ChatPage from './pages/ChatPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+
 const App = () => {
   return (
-    <div>
-      <h1>Hexlet Chat</h1>
-      <p>Приложение успешно запущено!</p>
-    </div>
+    <MantineProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<ChatPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </BrowserRouter>
+    </MantineProvider>
   )
 }
 
