@@ -7,10 +7,12 @@ import {
   TextInput,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 
 import useAuthStore from '../store/authStore.js'
 
 const SignupPage = () => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const logIn = useAuthStore((state) => state.logIn)
   const [error, setError] = useState('')
@@ -25,11 +27,11 @@ const SignupPage = () => {
     validate: {
       username: (value) => {
         if (!value.trim()) {
-          return 'Введите имя пользователя'
+          return t('signup.errors.usernameRequired')
         }
 
         if (value.length < 3 || value.length > 20) {
-          return 'От 3 до 20 символов'
+          return t('signup.errors.usernameLength')
         }
 
         return null
@@ -37,11 +39,11 @@ const SignupPage = () => {
 
       password: (value) => {
         if (!value) {
-          return 'Введите пароль'
+          return t('signup.errors.passwordRequired')
         }
 
         if (value.length < 6) {
-          return 'Пароль должен содержать не менее 6 символов'
+          return t('signup.errors.passwordLength')
         }
 
         return null
@@ -49,11 +51,11 @@ const SignupPage = () => {
 
       confirmPassword: (value, values) => {
         if (!value) {
-          return 'Подтвердите пароль'
+          return t('signup.errors.confirmPasswordRequired')
         }
 
         if (value !== values.password) {
-          return 'Пароли должны совпадать'
+          return t('signup.errors.passwordMismatch')
         }
 
         return null
@@ -74,12 +76,12 @@ const SignupPage = () => {
       })
 
       if (response.status === 409) {
-        setError('Пользователь с таким именем уже существует')
+        setError(t('signup.errors.userExists'))
         return
       }
 
       if (!response.ok) {
-        throw new Error('Ошибка регистрации')
+        throw new Error('Registration failed')
       }
 
       const data = await response.json()
@@ -88,30 +90,30 @@ const SignupPage = () => {
       navigate('/')
     }
     catch {
-      setError('Не удалось зарегистрироваться. Попробуйте ещё раз.')
+      setError(t('signup.errors.registration'))
     }
   }
 
   return (
     <div>
-      <h1>Регистрация</h1>
+      <h1>{t('signup.title')}</h1>
 
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <TextInput
-          label="Имя пользователя"
-          placeholder="От 3 до 20 символов"
+          label={t('signup.username')}
+          placeholder={t('signup.usernamePlaceholder')}
           {...form.getInputProps('username')}
         />
 
         <PasswordInput
-          label="Пароль"
-          placeholder="Не менее 6 символов"
+          label={t('signup.password')}
+          placeholder={t('signup.passwordPlaceholder')}
           {...form.getInputProps('password')}
         />
 
         <PasswordInput
-          label="Подтвердите пароль"
-          placeholder="Повторите пароль"
+          label={t('signup.confirmPassword')}
+          placeholder={t('signup.confirmPasswordPlaceholder')}
           {...form.getInputProps('confirmPassword')}
         />
 
@@ -122,12 +124,13 @@ const SignupPage = () => {
         )}
 
         <Button type="submit">
-          Зарегистрироваться
+          {t('signup.submit')}
         </Button>
       </form>
 
       <div>
-        Уже есть аккаунт? <Link to="/login">Войти</Link>
+        {t('signup.loginPrompt')}{' '}
+        <Link to="/login">{t('signup.loginLink')}</Link>
       </div>
     </div>
   )

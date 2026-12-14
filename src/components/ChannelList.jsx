@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from '@mantine/form'
 import { Alert, Button, Modal, TextInput } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 
 import useAuthStore from '../store/authStore.js'
 import {
@@ -15,6 +16,7 @@ const ChannelList = ({
   currentChannelId,
   onChannelSelect,
 }) => {
+  const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
   const queryClient = useQueryClient()
 
@@ -35,11 +37,11 @@ const ChannelList = ({
         const name = value.trim()
 
         if (name.length < 3) {
-          return 'Минимум 3 символа'
+          return t('channels.validation.minLength')
         }
 
         if (name.length > 20) {
-          return 'Максимум 20 символов'
+          return t('channels.validation.maxLength')
         }
 
         const isDuplicate = channels.some(
@@ -47,7 +49,7 @@ const ChannelList = ({
         )
 
         if (isDuplicate) {
-          return 'Канал с таким названием уже существует'
+          return t('channels.validation.duplicate')
         }
 
         return null
@@ -64,11 +66,11 @@ const ChannelList = ({
         const name = value.trim()
 
         if (name.length < 3) {
-          return 'Минимум 3 символа'
+          return t('channels.validation.minLength')
         }
 
         if (name.length > 20) {
-          return 'Максимум 20 символов'
+          return t('channels.validation.maxLength')
         }
 
         const isDuplicate = channels.some(
@@ -79,7 +81,7 @@ const ChannelList = ({
         )
 
         if (isDuplicate) {
-          return 'Канал с таким названием уже существует'
+          return t('channels.validation.duplicate')
         }
 
         return null
@@ -227,13 +229,15 @@ const ChannelList = ({
   return (
     <aside className="channels">
       <div className="channels-heading">
-        <h2 className="channels-title">Каналы</h2>
+        <h2 className="channels-title">
+          {t('channels.title')}
+        </h2>
 
         <button
           type="button"
           className="channel-add-button"
           onClick={handleCreateModalOpen}
-          aria-label="Создать канал"
+          aria-label={t('channels.createAriaLabel')}
         >
           +
         </button>
@@ -261,7 +265,9 @@ const ChannelList = ({
                   type="button"
                   className="channel-menu-toggle"
                   onClick={() => handleMenuToggle(channel.id)}
-                  aria-label={`Действия с каналом ${channel.name}`}
+                  aria-label={t('channels.actionsAriaLabel', {
+                    name: channel.name,
+                  })}
                   aria-expanded={openMenuChannelId === channel.id}
                 >
                   ⋮
@@ -274,7 +280,7 @@ const ChannelList = ({
                       className="channel-menu-item"
                       onClick={() => handleRenameClick(channel)}
                     >
-                      Переименовать
+                      {t('channels.rename')}
                     </button>
 
                     <button
@@ -282,7 +288,7 @@ const ChannelList = ({
                       className="channel-menu-item channel-menu-item-danger"
                       onClick={() => handleDeleteClick(channel)}
                     >
-                      Удалить
+                      {t('channels.delete')}
                     </button>
                   </div>
                 )}
@@ -295,20 +301,20 @@ const ChannelList = ({
       <Modal
         opened={isCreateModalOpen}
         onClose={handleCreateModalClose}
-        title="Создать канал"
+        title={t('channels.create.title')}
         centered
       >
         <form onSubmit={handleCreateSubmit}>
           <TextInput
-            label="Название канала"
-            placeholder="Например, games"
+            label={t('channels.create.name')}
+            placeholder={t('channels.create.placeholder')}
             autoFocus
             {...createForm.getInputProps('name')}
           />
 
           {createChannelMutation.isError && (
             <Alert color="red" mt="md">
-              Не удалось создать канал. Попробуйте ещё раз.
+              {t('channels.create.error')}
             </Alert>
           )}
 
@@ -322,7 +328,7 @@ const ChannelList = ({
               || createChannelMutation.isPending
             }
           >
-            Создать
+            {t('channels.create.submit')}
           </Button>
         </form>
       </Modal>
@@ -330,19 +336,19 @@ const ChannelList = ({
       <Modal
         opened={isRenameModalOpen}
         onClose={handleRenameModalClose}
-        title="Переименовать канал"
+        title={t('channels.renameModal.title')}
         centered
       >
         <form onSubmit={handleRenameSubmit}>
           <TextInput
-            label="Новое название"
+            label={t('channels.renameModal.name')}
             autoFocus
             {...renameForm.getInputProps('name')}
           />
 
           {renameChannelMutation.isError && (
             <Alert color="red" mt="md">
-              Не удалось переименовать канал. Попробуйте ещё раз.
+              {t('channels.renameModal.error')}
             </Alert>
           )}
 
@@ -357,7 +363,7 @@ const ChannelList = ({
               || renameChannelMutation.isPending
             }
           >
-            Сохранить
+            {t('channels.renameModal.submit')}
           </Button>
         </form>
       </Modal>
@@ -365,20 +371,20 @@ const ChannelList = ({
       <Modal
         opened={isDeleteModalOpen}
         onClose={handleDeleteModalClose}
-        title="Удалить канал?"
+        title={t('channels.deleteModal.title')}
         centered
       >
         <p>
-          Вы действительно хотите удалить канал
-          {' '}
-          <strong>#{deletingChannel?.name}</strong>?
+          {t('channels.deleteModal.confirmation', {
+            name: deletingChannel?.name ?? '',
+          })}
         </p>
 
-        <p>Это действие нельзя отменить.</p>
+        <p>{t('channels.deleteModal.warning')}</p>
 
         {removeChannelMutation.isError && (
           <Alert color="red" mt="md">
-            Не удалось удалить канал. Попробуйте ещё раз.
+            {t('channels.deleteModal.error')}
           </Alert>
         )}
 
@@ -390,7 +396,7 @@ const ChannelList = ({
           loading={removeChannelMutation.isPending}
           disabled={removeChannelMutation.isPending}
         >
-          Удалить канал
+          {t('channels.deleteModal.submit')}
         </Button>
       </Modal>
     </aside>

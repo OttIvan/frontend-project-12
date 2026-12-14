@@ -1,4 +1,6 @@
 import '@mantine/core/styles.css'
+import './i18n.js'
+
 import App from './App.jsx'
 import './index.css'
 

@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Alert, Button, PasswordInput, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 
 import useAuthStore from '../store/authStore.js'
 
 const LoginPage = () => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const logIn = useAuthStore((state) => state.logIn)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(false)
 
   const form = useForm({
     initialValues: {
@@ -18,7 +20,7 @@ const LoginPage = () => {
   })
 
   const handleSubmit = async ({ username, password }) => {
-    setError('')
+    setError(false)
 
     try {
       const response = await fetch('/api/v1/login', {
@@ -30,7 +32,7 @@ const LoginPage = () => {
       })
 
       if (!response.ok) {
-        throw new Error('Ошибка авторизации')
+        throw new Error('Authentication failed')
       }
 
       const data = await response.json()
@@ -39,42 +41,42 @@ const LoginPage = () => {
       navigate('/')
     }
     catch {
-      setError('Неверное имя пользователя или пароль')
+      setError(true)
     }
   }
 
   return (
     <div>
-      <h1>Вход в Hexlet Chat</h1>
+      <h1>{t('login.title')}</h1>
 
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <TextInput
-          label="Имя пользователя"
-          placeholder="Введите имя пользователя"
+          label={t('login.username')}
+          placeholder={t('login.usernamePlaceholder')}
           {...form.getInputProps('username')}
         />
 
         <PasswordInput
-          label="Пароль"
-          placeholder="Введите пароль"
+          label={t('login.password')}
+          placeholder={t('login.passwordPlaceholder')}
           {...form.getInputProps('password')}
         />
 
         {error && (
           <Alert color="red">
-            {error}
+            {t('login.error')}
           </Alert>
         )}
 
         <Button type="submit">
-          Войти
+          {t('login.submit')}
         </Button>
       </form>
 
       <div>
-        Нет аккаунта? <Link to="/signup">Зарегистрироваться</Link>
+        {t('login.signupPrompt')}{' '}
+        <Link to="/signup">{t('login.signupLink')}</Link>
       </div>
-
     </div>
   )
 }

@@ -1,9 +1,11 @@
 import { Button, Group, Anchor } from '@mantine/core'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import useAuthStore from '../store/authStore.js'
 
 const Header = () => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const token = useAuthStore((state) => state.token)
   const logOut = useAuthStore((state) => state.logOut)
@@ -27,12 +29,12 @@ const Header = () => {
         size="lg"
         underline="never"
       >
-        Hexlet Chat
+        {t('header.title')}
       </Anchor>
 
       {token && (
         <Button onClick={handleLogout}>
-          Выйти
+          {t('header.logout')}
         </Button>
       )}
     </Group>

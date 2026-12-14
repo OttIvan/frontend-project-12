@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
@@ -7,6 +8,8 @@ import { getChannels, getMessages, sendMessage } from '../api/chatApi.js'
 import ChannelList from '../components/ChannelList.jsx'
 
 const ChatPage = ({ socket }) => {
+  const { t } = useTranslation()
+
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
 
@@ -161,15 +164,23 @@ const ChatPage = ({ socket }) => {
   }
 
   if (isChannelsLoading || isMessagesLoading) {
-    return <p>Загружаем данные чата...</p>
+    return <p>{t('chat.loading')}</p>
   }
 
   if (isChannelsError) {
-    return <p>Ошибка загрузки каналов: {channelsError.message}</p>
+    return (
+      <p>
+        {t('chat.channelsError', { message: channelsError.message })}
+      </p>
+    )
   }
 
   if (isMessagesError) {
-    return <p>Ошибка загрузки сообщений: {messagesError.message}</p>
+    return (
+      <p>
+        {t('chat.messagesError', { message: messagesError.message })}
+      </p>
+    )
   }
 
   const currentMessages = messages.filter(
@@ -183,7 +194,7 @@ const ChatPage = ({ socket }) => {
   return (
     <div className="chat-layout">
       <aside className="chat-sidebar">
-        <h1 className="chat-logo">Hexlet Chat</h1>
+        <h1 className="chat-logo">{t('header.title')}</h1>
 
         <ChannelList
           channels={channels}
@@ -211,8 +222,8 @@ const ChatPage = ({ socket }) => {
             type="text"
             value={messageText}
             onChange={(event) => setMessageText(event.target.value)}
-            placeholder="Введите сообщение..."
-            aria-label="Новое сообщение"
+            placeholder={t('chat.messagePlaceholder')}
+            aria-label={t('chat.messageLabel')}
             disabled={sendMessageMutation.isPending}
           />
 
@@ -220,13 +231,15 @@ const ChatPage = ({ socket }) => {
             type="submit"
             disabled={!messageText.trim() || sendMessageMutation.isPending}
           >
-            {sendMessageMutation.isPending ? 'Отправка...' : 'Отправить'}
+            {sendMessageMutation.isPending
+              ? t('chat.sending')
+              : t('chat.send')}
           </button>
         </form>
 
         {sendMessageMutation.isError && (
           <p className="message-error">
-            Не удалось отправить сообщение. Попробуйте ещё раз.
+            {t('chat.sendError')}
           </p>
         )}
       </main>
