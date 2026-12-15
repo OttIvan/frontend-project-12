@@ -18,6 +18,7 @@ const App = ({ socket }) => {
       <MantineProvider>
         <Notifications />
 
+
         <BrowserRouter>
           <Header />
 
