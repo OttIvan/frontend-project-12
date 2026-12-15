@@ -4,7 +4,7 @@ import { useForm } from '@mantine/form'
 import { Alert, Button, Modal, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useTranslation } from 'react-i18next'
-
+import filterProfanity from '../utils/profanity.js'
 import useAuthStore from '../store/authStore.js'
 import {
   createChannel,
@@ -91,7 +91,7 @@ const ChannelList = ({
   })
 
   const createChannelMutation = useMutation({
-    mutationFn: (name) => createChannel(token, name),
+    mutationFn: (name) => createChannel(token, filterProfanity(name)),
     onSuccess: (newChannel) => {
       queryClient.invalidateQueries({ queryKey: ['channels'] })
       onChannelSelect(newChannel.id)

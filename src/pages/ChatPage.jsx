@@ -7,6 +7,7 @@ import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
 import { getChannels, getMessages, sendMessage } from '../api/chatApi.js'
 import ChannelList from '../components/ChannelList.jsx'
+import filterProfanity from '../utils/profanity.js'
 
 const ChatPage = ({ socket }) => {
   const { t } = useTranslation()
@@ -78,7 +79,14 @@ const ChatPage = ({ socket }) => {
   }, [t])
 
   const sendMessageMutation = useMutation({
-    mutationFn: (message) => sendMessage(token, message),
+    mutationFn: (message) => {
+      const filteredMessage = {
+        ...message,
+        body: filterProfanity(message.body),
+      }
+
+      return sendMessage(token, filteredMessage)
+    },
     onSuccess: () => {
       setMessageText('')
     },
