@@ -2,7 +2,7 @@ import { Button, Group, Anchor } from '@mantine/core'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-import useAuthStore from '../store/authStore.js'
+import { useAuthStore } from '../store/storeHooks.js'
 
 const Header = () => {
   const { t } = useTranslation()

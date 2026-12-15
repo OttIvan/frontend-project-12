@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom'
 
-import useAuthStore from '../store/authStore.js'
+import { useAuthStore } from '../store/storeHooks.js'
 
 const PrivateRoute = ({ children }) => {
   const token = useAuthStore((state) => state.token)

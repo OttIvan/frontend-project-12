@@ -4,7 +4,7 @@ import { Alert, Button, PasswordInput, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
 
-import useAuthStore from '../store/authStore.js'
+import { useAuthStore } from '../store/storeHooks.js'
 
 const LoginPage = () => {
   const { t } = useTranslation()
