@@ -6,14 +6,14 @@ const ru = {
 
   login: {
     title: 'Вход в Hexlet Chat',
-    username: 'Имя пользователя',
+    username: 'Ваш ник',
     usernamePlaceholder: 'Введите имя пользователя',
     password: 'Пароль',
     passwordPlaceholder: 'Введите пароль',
     submit: 'Войти',
-    error: 'Неверное имя пользователя или пароль',
+    error: 'Неверные имя пользователя или пароль',
     signupPrompt: 'Нет аккаунта?',
-    signupLink: 'Зарегистрироваться',
+    signupLink: 'Регистрация',
   },
 
   signup: {
@@ -61,7 +61,7 @@ const ru = {
         message: 'Не удалось загрузить сообщения.',
       },
       network: {
-        title: 'Нет соединения',
+        title: 'Ошибка соединения',
         message: 'Проверьте подключение к интернету.',
       },
     },
@@ -84,7 +84,7 @@ const ru = {
   channels: {
     title: 'Каналы',
     createAriaLabel: 'Создать канал',
-    actionsAriaLabel: 'Действия с каналом {{name}}',
+    actionsAriaLabel: 'Управление каналом',
     rename: 'Переименовать',
     delete: 'Удалить',
 
