@@ -89,8 +89,8 @@ const ru = {
     delete: 'Удалить',
 
     validation: {
-      minLength: 'Минимум 3 символа',
-      maxLength: 'Максимум 20 символов',
+      minLength: 'От 3 до 20 символов',
+      maxLength: 'От 3 до 20 символов',
       duplicate: 'Канал с таким названием уже существует',
     },
 

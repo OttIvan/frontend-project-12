@@ -292,9 +292,10 @@ const ChannelList = ({
                 </button>
 
                 {openMenuChannelId === channel.id && (
-                  <div className="channel-menu">
+                  <div className="channel-menu" role="menu">
                     <button
                       type="button"
+                      role="menuitem"
                       className="channel-menu-item"
                       onClick={() => handleRenameClick(channel)}
                     >
@@ -303,6 +304,7 @@ const ChannelList = ({
 
                     <button
                       type="button"
+                      role="menuitem"
                       className="channel-menu-item channel-menu-item-danger"
                       onClick={() => handleDeleteClick(channel)}
                     >
