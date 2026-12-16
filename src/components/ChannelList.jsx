@@ -318,40 +318,42 @@ const ChannelList = ({
         ))}
       </ul>
 
-      <Modal
-        opened={isCreateModalOpen}
-        onClose={handleCreateModalClose}
-        title={t('channels.create.title')}
-        centered
-      >
-        <form onSubmit={handleCreateSubmit}>
-          <TextInput
-            label={t('channels.create.name')}
-            placeholder={t('channels.create.placeholder')}
-            autoFocus
-            {...createForm.getInputProps('name')}
-          />
+      {isCreateModalOpen && (
+        <Modal
+          opened={isCreateModalOpen}
+          onClose={handleCreateModalClose}
+          title={t('channels.create.title')}
+          centered
+        >
+          <form onSubmit={handleCreateSubmit}>
+            <TextInput
+              label={t('channels.create.name')}
+              placeholder={t('channels.create.placeholder')}
+              autoFocus
+              {...createForm.getInputProps('name')}
+            />
 
-          {createChannelMutation.isError && (
-            <Alert color="red" mt="md">
-              {t('channels.create.error')}
-            </Alert>
-          )}
+            {createChannelMutation.isError && (
+              <Alert color="red" mt="md">
+                {t('channels.create.error')}
+              </Alert>
+            )}
 
-          <Button
-            type="submit"
-            fullWidth
-            mt="md"
-            loading={createChannelMutation.isPending}
-            disabled={
-              !createForm.values.name.trim()
-              || createChannelMutation.isPending
-            }
-          >
-            {t('channels.create.submit')}
-          </Button>
-        </form>
-      </Modal>
+            <Button
+              type="submit"
+              fullWidth
+              mt="md"
+              loading={createChannelMutation.isPending}
+              disabled={
+                !createForm.values.name.trim()
+                || createChannelMutation.isPending
+              }
+            >
+              {t('channels.create.submit')}
+            </Button>
+          </form>
+        </Modal>
+      )}
 
       <Modal
         opened={isRenameModalOpen}
