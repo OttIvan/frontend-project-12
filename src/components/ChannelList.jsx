@@ -256,7 +256,6 @@ const ChannelList = ({
           type="button"
           className="channel-add-button"
           onClick={handleCreateModalOpen}
-          aria-label={t('channels.createAriaLabel')}
         >
           +
         </button>
