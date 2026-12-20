@@ -104,14 +104,14 @@ const ChannelList = ({
   const createChannelMutation = useMutation({
     mutationFn: (name) => createChannel(token, filterProfanity(name)),
     onSuccess: (newChannel) => {
-      queryClient.invalidateQueries({ queryKey: ['channels'] })
-      onChannelSelect(newChannel.id)
-
       notifications.show({
         title: t('notifications.success.channelCreated.title'),
         message: t('notifications.success.channelCreated.message'),
         color: 'green',
       })
+
+      queryClient.invalidateQueries({ queryKey: ['channels'] })
+      onChannelSelect(newChannel.id)
 
       createForm.reset()
       setIsCreateModalOpen(false)
@@ -277,9 +277,8 @@ const ChannelList = ({
           <li key={channel.id} className="channels-item">
             <button
               type="button"
-              className={`channel-button ${
-                channel.id === currentChannelId ? 'active' : ''
-              }`}
+              className={`channel-button ${channel.id === currentChannelId ? 'active' : ''
+                }`}
               onClick={() => onChannelSelect(channel.id)}
               aria-pressed={channel.id === currentChannelId}
             >
