@@ -59,14 +59,12 @@ const LoginPage = () => {
         <TextInput
           label={t('login.username')}
           placeholder={t('login.usernamePlaceholder')}
-          required
           {...form.getInputProps('username')}
         />
 
         <PasswordInput
           label={t('login.password')}
           placeholder={t('login.passwordPlaceholder')}
-          required
           {...form.getInputProps('password')}
         />
 
