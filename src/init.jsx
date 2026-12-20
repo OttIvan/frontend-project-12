@@ -1,6 +1,6 @@
 import '@mantine/core/styles.css'
 import '@mantine/notifications/styles.css'
-import './i18n.js'
+import './utils/i18n.js'
 import './index.css'
 
 import { QueryClient } from '@tanstack/react-query'

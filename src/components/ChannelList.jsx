@@ -4,6 +4,9 @@ import { useForm } from '@mantine/form'
 import { Alert, Button, Modal, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useTranslation } from 'react-i18next'
+import * as yup from 'yup'
+import { yupResolver } from 'mantine-form-yup-resolver'
+
 import filterProfanity from '../utils/profanity.js'
 import { useAuthStore } from '../store/storeHooks.js'
 import {
@@ -29,65 +32,73 @@ const ChannelList = ({
   const [deletingChannel, setDeletingChannel] = useState(null)
   const [openMenuChannelId, setOpenMenuChannelId] = useState(null)
 
+  const createSchema = yup.object({
+    name: yup
+      .string()
+      .test(
+        'min-length',
+        t('channels.validation.minLength'),
+        (value) => (value?.trim().length ?? 0) >= 3,
+      )
+      .test(
+        'max-length',
+        t('channels.validation.maxLength'),
+        (value) => (value?.trim().length ?? 0) <= 20,
+      )
+      .test(
+        'unique',
+        t('channels.validation.duplicate'),
+        (value) => {
+          const name = value?.trim().toLowerCase()
+
+          return !channels.some(
+            (channel) => channel.name.toLowerCase() === name,
+          )
+        },
+      ),
+  })
+
+  const renameSchema = yup.object({
+    name: yup
+      .string()
+      .test(
+        'min-length',
+        t('channels.validation.minLength'),
+        (value) => (value?.trim().length ?? 0) >= 3,
+      )
+      .test(
+        'max-length',
+        t('channels.validation.maxLength'),
+        (value) => (value?.trim().length ?? 0) <= 20,
+      )
+      .test(
+        'unique',
+        t('channels.validation.duplicate'),
+        (value) => {
+          const name = value?.trim().toLowerCase()
+
+          return !channels.some(
+            (channel) => (
+              channel.id !== editingChannel?.id
+              && channel.name.toLowerCase() === name
+            ),
+          )
+        },
+      ),
+  })
+
   const createForm = useForm({
     initialValues: {
       name: '',
     },
-    validate: {
-      name: (value) => {
-        const name = value.trim()
-
-        if (name.length < 3) {
-          return t('channels.validation.minLength')
-        }
-
-        if (name.length > 20) {
-          return t('channels.validation.maxLength')
-        }
-
-        const isDuplicate = channels.some(
-          (channel) => channel.name.toLowerCase() === name.toLowerCase(),
-        )
-
-        if (isDuplicate) {
-          return t('channels.validation.duplicate')
-        }
-
-        return null
-      },
-    },
+    validate: yupResolver(createSchema),
   })
 
   const renameForm = useForm({
     initialValues: {
       name: '',
     },
-    validate: {
-      name: (value) => {
-        const name = value.trim()
-
-        if (name.length < 3) {
-          return t('channels.validation.minLength')
-        }
-
-        if (name.length > 20) {
-          return t('channels.validation.maxLength')
-        }
-
-        const isDuplicate = channels.some(
-          (channel) => (
-            channel.id !== editingChannel?.id
-            && channel.name.toLowerCase() === name.toLowerCase()
-          ),
-        )
-
-        if (isDuplicate) {
-          return t('channels.validation.duplicate')
-        }
-
-        return null
-      },
-    },
+    validate: yupResolver(renameSchema),
   })
 
   const createChannelMutation = useMutation({

@@ -20,6 +20,10 @@ const LoginPage = () => {
   })
 
   const handleSubmit = async ({ username, password }) => {
+    if (!username.trim() || !password) {
+      return
+    }
+
     setError(false)
 
     try {
@@ -45,6 +49,8 @@ const LoginPage = () => {
     }
   }
 
+  const isFormEmpty = !form.values.username.trim() || !form.values.password
+
   return (
     <div>
       <h1>{t('login.title')}</h1>
@@ -53,12 +59,14 @@ const LoginPage = () => {
         <TextInput
           label={t('login.username')}
           placeholder={t('login.usernamePlaceholder')}
+          required
           {...form.getInputProps('username')}
         />
 
         <PasswordInput
           label={t('login.password')}
           placeholder={t('login.passwordPlaceholder')}
+          required
           {...form.getInputProps('password')}
         />
 
@@ -68,7 +76,7 @@ const LoginPage = () => {
           </Alert>
         )}
 
-        <Button type="submit">
+        <Button type="submit" disabled={isFormEmpty}>
           {t('login.submit')}
         </Button>
       </form>

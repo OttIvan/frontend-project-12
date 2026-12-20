@@ -8,6 +8,8 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
+import * as yup from 'yup'
+import { yupResolver } from 'mantine-form-yup-resolver'
 
 import { useAuthStore } from '../store/storeHooks.js'
 
@@ -17,50 +19,39 @@ const SignupPage = () => {
   const logIn = useAuthStore((state) => state.logIn)
   const [error, setError] = useState('')
 
+  const signupSchema = yup.object({
+    username: yup
+      .string()
+      .required(t('signup.errors.usernameRequired'))
+      .test(
+        'not-blank',
+        t('signup.errors.usernameRequired'),
+        (value) => Boolean(value?.trim()),
+      )
+      .min(3, t('signup.errors.usernameLength'))
+      .max(20, t('signup.errors.usernameLength')),
+
+    password: yup
+      .string()
+      .required(t('signup.errors.passwordRequired'))
+      .min(6, t('signup.errors.passwordLength')),
+
+    confirmPassword: yup
+      .string()
+      .required(t('signup.errors.confirmPasswordRequired'))
+      .oneOf(
+        [yup.ref('password')],
+        t('signup.errors.passwordMismatch'),
+      ),
+  })
+
   const form = useForm({
     initialValues: {
       username: '',
       password: '',
       confirmPassword: '',
     },
-
-    validate: {
-      username: (value) => {
-        if (!value.trim()) {
-          return t('signup.errors.usernameRequired')
-        }
-
-        if (value.length < 3 || value.length > 20) {
-          return t('signup.errors.usernameLength')
-        }
-
-        return null
-      },
-
-      password: (value) => {
-        if (!value) {
-          return t('signup.errors.passwordRequired')
-        }
-
-        if (value.length < 6) {
-          return t('signup.errors.passwordLength')
-        }
-
-        return null
-      },
-
-      confirmPassword: (value, values) => {
-        if (!value) {
-          return t('signup.errors.confirmPasswordRequired')
-        }
-
-        if (value !== values.password) {
-          return t('signup.errors.passwordMismatch')
-        }
-
-        return null
-      },
-    },
+    validate: yupResolver(signupSchema),
   })
 
   const handleSubmit = async ({ username, password }) => {
